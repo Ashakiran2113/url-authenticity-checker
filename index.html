@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>URL Authenticity Checker</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    text-align:center;
+    padding:30px;
+}
+
+.container{
+    width:800px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px gray;
+}
+
+input{
+    width:80%;
+    padding:10px;
+    font-size:18px;
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.progress-container{
+    width:100%;
+    background:#ddd;
+    border-radius:10px;
+    margin-top:15px;
+}
+
+#progressBar{
+    width:0%;
+    height:30px;
+    background:green;
+    border-radius:10px;
+    color:white;
+    line-height:30px;
+    font-weight:bold;
+}
+
+#result{
+    margin-top:20px;
+    text-align:left;
+    white-space:pre-line;
+    font-size:18px;
+}
+
+#history{
+    margin-top:15px;
+    border:1px solid #ccc;
+    min-height:100px;
+    padding:10px;
+    text-align:left;
+    background:#fafafa;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>URL AUTHENTICITY CHECKER</h1>
+
+<input type="text" id="url" placeholder="Enter URL">
+<br>
+
+<button onclick="checkURL()">Check URL</button>
+<button onclick="clearData()">Clear</button>
+<button onclick="clearHistory()">Clear History</button>
+
+<div class="progress-container">
+    <div id="progressBar">0%</div>
+</div>
+
+<div id="result"></div>
+
+<h2>URL History</h2>
+<div id="history"></div>
+
+</div>
+
+<script>
+
+function checkURL(){
+
+    let url = document.getElementById("url").value.trim().toLowerCase();
+
+    if(url === ""){
+        alert("Please Enter URL");
+        return;
+    }
+
+    let score = 0;
+    let report = "===== URL ANALYSIS REPORT =====\n\n";
+
+    if(url.startsWith("https://")){
+        report += "HTTPS Check : PASS\n";
+        score++;
+    } else {
+        report += "HTTPS Check : FAIL\n";
+    }
+
+    if(url.length < 50){
+        report += "Length Check : PASS\n";
+        score++;
+    } else {
+        report += "Length Check : FAIL\n";
+    }
+
+    if(!url.includes("@")){
+        report += "@ Symbol Check : PASS\n";
+        score++;
+    } else {
+        report += "@ Symbol Check : FAIL\n";
+    }
+
+    if(!url.includes("-")){
+        report += "Hyphen Check : PASS\n";
+        score++;
+    } else {
+        report += "Hyphen Check : FAIL\n";
+    }
+
+    if(!url.includes("login") &&
+       !url.includes("verify") &&
+       !url.includes("secure") &&
+       !url.includes("bank")){
+        report += "Keyword Check : PASS\n";
+        score++;
+    } else {
+        report += "Keyword Check : FAIL\n";
+    }
+
+    let ipPattern = /\d+\.\d+\.\d+\.\d+/;
+
+    if(!ipPattern.test(url)){
+        report += "IP Address Check : PASS\n";
+        score++;
+    } else {
+        report += "IP Address Check : FAIL\n";
+    }
+
+    let percentage = Math.round((score * 100) / 6);
+
+    report += "\nRisk Score : " + percentage + "%";
+
+    let resultDiv = document.getElementById("result");
+    let progressBar = document.getElementById("progressBar");
+
+    progressBar.style.width = percentage + "%";
+    progressBar.innerHTML = percentage + "%";
+
+    if(score == 6){
+        report += "\n\nStatus : SAFE WEBSITE";
+        resultDiv.style.color = "green";
+        progressBar.style.background = "green";
+    }
+    else if(score >= 4){
+        report += "\n\nStatus : MODERATELY SAFE WEBSITE";
+        resultDiv.style.color = "orange";
+        progressBar.style.background = "orange";
+    }
+    else{
+        report += "\n\nStatus : SUSPICIOUS WEBSITE";
+        resultDiv.style.color = "red";
+        progressBar.style.background = "red";
+    }
+
+    resultDiv.innerText = report;
+
+    document.getElementById("history").innerHTML +=
+        "• " + url + "<br>";
+}
+
+function clearData(){
+
+    document.getElementById("url").value = "";
+    document.getElementById("result").innerText = "";
+
+    let progressBar = document.getElementById("progressBar");
+    progressBar.style.width = "0%";
+    progressBar.innerHTML = "0%";
+    progressBar.style.background = "green";
+}
+
+function clearHistory(){
+    document.getElementById("history").innerHTML = "";
+}
+
+</script>
+
+</body>
+</html>
